@@ -18,7 +18,6 @@ label{font-size:12px;font-weight:600;display:block;margin:12px 0 6px}
 label:first-child{margin-top:0}
 input,select{width:100%;padding:12px 12px;border:1.5px solid #E8DDC9;border-radius:11px;font-family:inherit;font-size:14px;background:#FFFEFA;color:#123F31;outline:none}
 input:focus,select:focus{border-color:#123F31}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:11px;opacity:.7;margin-top:6px}
 .tabs{display:flex;gap:8px;margin-top:14px}
 .tab{flex:1;padding:12px;border-radius:12px;border:1.5px solid #123F31;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}
@@ -53,7 +52,7 @@ input:focus,select:focus{border-color:#123F31}
 .btn{padding:14px 8px;border-radius:12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #123F31}
 .btn-all{background:#123F31;color:#fff;grid-column:span 2;font-size:15px;padding:16px}
 .btn-ghost{background:#fff}
-@media(max-width:480px){.summary{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){.summary{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -65,16 +64,8 @@ input:focus,select:focus{border-color:#123F31}
 </header>
 
 <div class="card">
-<label>Nama Requester *</label>
-<input id="requester" placeholder="Contoh: Fahmi">
-<div class="grid2">
-<div><label>Tanggal Request</label><input id="tglReq" type="date"></div>
-<div><label>Tanggal Butuh Barang</label><input id="tglButuh" type="date"></div>
-</div>
-<label>Outlet</label>
-<select id="outlet"><option>Little Contrast Kopo</option></select>
-<label>Catatan (opsional)</label>
-<input id="catatan" placeholder="Contoh: Butuh sebelum jam 10 pagi">
+<label>Tanggal</label>
+<input id="tglReq" type="date">
 <label>Nomor WA Tujuan *</label>
 <input id="waTujuan" placeholder="62812xxxxxxx">
 <div class="hint">1 nomor aja untuk semua order. Tanpa + / spasi. Contoh: 6281234567890. Tersimpan otomatis.</div>
@@ -99,7 +90,7 @@ input:focus,select:focus{border-color:#123F31}
 </div>
 
 <div class="sticky"><div class="sticky-inner">
-<button class="btn btn-all" onclick="sendWA()">📲 Kirim Semua ke WhatsApp</button>
+<button class="btn btn-all" onclick="sendWA()">📲 Kirim ke WhatsApp</button>
 <button class="btn btn-ghost" onclick="copyWA()">Copy Pesan</button>
 <button class="btn btn-ghost" onclick="resetAll()" style="color:#B42318;border-color:#E5B4B4">Reset</button>
 </div></div>
@@ -191,7 +182,7 @@ const DATA=[
 let tab='ALL';
 let qty={};
 try{qty=JSON.parse(localStorage.getItem('lc_req_qty')||'{}')}catch(e){qty={}}
-function save(){localStorage.setItem('lc_req_qty',JSON.stringify(qty));localStorage.setItem('lc_req_form',JSON.stringify({requester:val('requester'),tglReq:val('tglReq'),tglButuh:val('tglButuh'),outlet:val('outlet'),catatan:val('catatan'),waTujuan:val('waTujuan')}))}
+function save(){localStorage.setItem('lc_req_qty',JSON.stringify(qty));localStorage.setItem('lc_req_form',JSON.stringify({tglReq:val('tglReq'),waTujuan:val('waTujuan')}))}
 function val(id){return document.getElementById(id).value}
 function setVal(id,v){if(v)document.getElementById(id).value=v}
 function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
@@ -244,7 +235,7 @@ let msg=buildMsg();if(!msg){alert('Belum ada barang!');return}
 navigator.clipboard.writeText(msg).then(()=>alert('Pesan berhasil di-copy!'));
 }
 function resetAll(){if(!confirm('Reset semua jumlah jadi 0?'))return;qty={};save();render()}
-['requester','tglReq','tglButuh','outlet','catatan','waTujuan'].forEach(id=>{document.getElementById(id).addEventListener('input',save)});
+['tglReq','waTujuan'].forEach(id=>{document.getElementById(id).addEventListener('input',save)});
 window.onload=()=>{
 let today=new Date().toISOString().slice(0,10);if(!val('tglReq'))setVal('tglReq',today);
 try{let f=JSON.parse(localStorage.getItem('lc_req_form')||'{}');
