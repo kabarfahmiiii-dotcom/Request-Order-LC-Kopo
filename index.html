@@ -16,22 +16,22 @@ h1{font-family:'Playfair Display',serif;font-size:34px;line-height:1;margin:6px 
 .card{background:#fff;border:1.5px solid #E8DDC9;border-radius:16px;padding:16px;margin-top:14px}
 label{font-size:12px;font-weight:600;display:block;margin:12px 0 6px}
 label:first-child{margin-top:0}
-input,select{width:100%;padding:12px 12px;border:1.5px solid #E8DDC9;border-radius:11px;font-family:inherit;font-size:14px;background:#FFFEFA;color:#123F31;outline:none}
-input:focus,select:focus{border-color:#123F31}
+input{width:100%;padding:12px;border:1.5px solid #E8DDC9;border-radius:11px;font-family:inherit;font-size:14px;background:#FFFEFA;color:#123F31;outline:none}
+input:focus{border-color:#123F31}
 .hint{font-size:11px;opacity:.7;margin-top:6px}
 .tabs{display:flex;gap:8px;margin-top:14px}
-.tab{flex:1;padding:12px;border-radius:12px;border:1.5px solid #123F31;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+.tab{flex:1;padding:12px;border-radius:12px;border:1.5px solid #123F31;background:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
 .tab.active{background:#123F31;color:#fff}
 .tab small{display:block;font-weight:400;font-size:11px;opacity:.8}
 .search{margin-top:12px;position:relative}
 .search input{padding-left:38px}
 .search span{position:absolute;left:12px;top:13px}
-.groupHead{margin:22px 0 10px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px;letter-spacing:.05em;display:flex;justify-content:space-between}
+.groupHead{margin:22px 0 10px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between}
 .groupHead.cis{background:#123F31;color:#fff}
 .groupHead.cih{background:#EFE7D3;color:#123F31;border:1.5px solid #E8DDC9}
+.groupHead.ven{background:#FFF3CD;color:#123F31;border:1.5px solid #E8DDC9}
 .item{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #E8DDC9;border-radius:14px;padding:12px;margin-bottom:8px}
 .item.active{background:#D9EAD3;border-color:#123F31}
-.item.zero{opacity:.55}
 .info{flex:1;min-width:0}
 .name{font-weight:700;font-size:14px;line-height:1.2}
 .code{font-size:11px;opacity:.6;margin-top:2px}
@@ -40,10 +40,11 @@ input:focus,select:focus{border-color:#123F31}
 .qty button.plus{background:#123F31;color:#fff}
 .qty input{width:64px;text-align:center;padding:8px 4px;font-weight:700}
 .unit{font-size:11px;text-align:center;opacity:.7;margin-top:2px}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .sum{border-radius:14px;padding:14px}
 .sum.cis{background:#123F31;color:#fff}
 .sum.cih{background:#EFE7D3;color:#123F31}
+.sum.ven{background:#FFF3CD;color:#123F31}
 .sum h4{font-size:13px}
 .sum .big{font-size:26px;font-weight:700;margin:4px 0}
 .sum ul{list-style:none;font-size:12.5px;line-height:1.7;margin-top:8px}
@@ -56,7 +57,7 @@ input:focus,select:focus{border-color:#123F31}
 .btn{padding:14px 8px;border-radius:12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #123F31}
 .btn-all{background:#123F31;color:#fff;grid-column:span 2;font-size:15px;padding:16px}
 .btn-ghost{background:#fff}
-@media(max-width:480px){.summary{grid-template-columns:1fr}}
+@media(max-width:600px){.summary{grid-template-columns:1fr}.tabs{flex-wrap:wrap}.tab{flex:1 1 30%}}
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@ input:focus,select:focus{border-color:#123F31}
 <header>
 <div class="top">LITTLE CONTRAST &nbsp;•&nbsp; REQUEST ORDER</div>
 <h1>Request Order.</h1>
-<div class="sub">Pilih barang yang mau di-order, isi jumlahnya, kirim ke WhatsApp.</div>
+<div class="sub">Pilih barang, isi jumlahnya, kirim ke WhatsApp. 3 kategori terpisah.</div>
 </header>
 
 <div class="card">
@@ -74,7 +75,7 @@ input:focus,select:focus{border-color:#123F31}
 <input id="namaReq" placeholder="Contoh: Fahmi">
 <label>Nomor WA Tujuan *</label>
 <input id="waTujuan" placeholder="62812xxxxxxx">
-<div class="hint">1 nomor aja untuk semua order. Tersimpan otomatis.</div>
+<div class="hint">1 nomor aja untuk semua kategori. Tersimpan otomatis.</div>
 <div class="toggle">
 <button id="btnAll" class="active" onclick="setMode('ALL')">Tampilkan Semua</button>
 <button id="btnFilled" onclick="setMode('FILLED')">Hanya Yang Diisi</button>
@@ -82,9 +83,10 @@ input:focus,select:focus{border-color:#123F31}
 </div>
 
 <div class="tabs">
-<button class="tab active" data-tab="ALL" onclick="setTab('ALL')">SEMUA<small id="cAll">0 item diorder</small></button>
+<button class="tab active" data-tab="ALL" onclick="setTab('ALL')">SEMUA<small id="cAll">0 item</small></button>
 <button class="tab" data-tab="CISADEA" onclick="setTab('CISADEA')">CISADEA<small id="cCis">0 item</small></button>
 <button class="tab" data-tab="CIHAPIT" onclick="setTab('CIHAPIT')">CIHAPIT<small id="cCih">0 item</small></button>
+<button class="tab" data-tab="VENDOR" onclick="setTab('VENDOR')">VENDOR<small id="cVen">0 item</small></button>
 </div>
 
 <div class="search"><span>🔍</span><input id="search" placeholder="Cari barang... contoh: cup, stiker, syrup" oninput="render()"></div>
@@ -93,8 +95,9 @@ input:focus,select:focus{border-color:#123F31}
 <div class="card">
 <h3 style="font-size:15px">Ringkasan Order</h3>
 <div class="summary" style="margin-top:12px">
-<div class="sum cis"><h4>🟢 CISADEA</h4><div class="big" id="sumCisCount">0 item</div><div id="sumCisQty" style="font-size:12px;opacity:.85">Total order: 0</div><ul id="sumCisList"></ul></div>
-<div class="sum cih"><h4>🟤 CIHAPIT</h4><div class="big" id="sumCihCount">0 item</div><div id="sumCihQty" style="font-size:12px;opacity:.8">Total order: 0</div><ul id="sumCihList"></ul></div>
+<div class="sum cis"><h4>🟢 CISADEA</h4><div class="big" id="sumCisCount">0 item</div><ul id="sumCisList"></ul></div>
+<div class="sum cih"><h4>🟤 CIHAPIT</h4><div class="big" id="sumCihCount">0 item</div><ul id="sumCihList"></ul></div>
+<div class="sum ven"><h4>🟡 VENDOR</h4><div class="big" id="sumVenCount">0 item</div><ul id="sumVenList"></ul></div>
 </div>
 <div class="hint" style="margin-top:10px">* Barang yang 0 / belum diisi tidak ikut terkirim ke WA.</div>
 </div>
@@ -108,31 +111,34 @@ input:focus,select:focus{border-color:#123F31}
 
 <script>
 const DATA=[
+// CISADEA = yang hijau di foto
 {g:"CISADEA",c:"BEA-113-KCBR",n:"Beans",u:"kg"},
-{g:"CISADEA",c:"CHO-120-KCBR",n:"Chocolate powder",u:"kg"},
-{g:"CISADEA",c:"CCP-133-KCBR",n:"Cream Cheese Powder",u:"kg"},
-{g:"CISADEA",c:"MAT-121-KCBR",n:"Matcha powder",u:"kg"},
 {g:"CISADEA",c:"BRO-117-KCBR",n:"Brownee syrup",u:"liter"},
 {g:"CISADEA",c:"BTS-114-KCBR",n:"Butterscotch syrup",u:"kg"},
+{g:"CISADEA",c:"CHO-120-KCBR",n:"Chocolate powder",u:"kg"},
 {g:"CISADEA",c:"CS-116-KCBR",n:"Cinnamon syrup",u:"liter"},
-{g:"CISADEA",c:"CTC-132-KCBR",n:"Citrus Cola Syrup",u:"liter"},
 {g:"CISADEA",c:"EGMT-119-KCBR",n:"Earlgrey milk tea syrup",u:"liter"},
 {g:"CISADEA",c:"EGS-115-KCBR",n:"Earlgrey syrup",u:"liter"},
 {g:"CISADEA",c:"HS-118-KCBR",n:"Honey syrup",u:"liter"},
-{g:"CISADEA",c:"PBS-131-KCBR",n:"Peanut Butter syrup",u:"liter"},
-{g:"CIHAPIT",c:"DMFM-134",n:"Diamond Fresh Milk",u:"liter"},
-{g:"CIHAPIT",c:"DMUHT-020",n:"Diamond UHT milk",u:"liter"},
-{g:"CIHAPIT",c:"OAT-046",n:"Oatmilk",u:"liter"},
-{g:"CIHAPIT",c:"ARUB-002",n:"Arummi Barista",u:"liter"},
-{g:"CIHAPIT",c:"ARUC-003",n:"Arummi Classic",u:"liter"},
-{g:"CIHAPIT",c:"APL-001",n:"Apple juice",u:"botol"},
+{g:"CISADEA",c:"MAT-121-KCBR",n:"Matcha powder",u:"kg"},
+{g:"CISADEA",c:"PBS-131-KCBR",n:"Peanut Butter syrup",u:"kg"},
+{g:"CISADEA",c:"CTC-132-KCBR",n:"Citrus Cola Syrup",u:"liter"},
+{g:"CISADEA",c:"CCP-133-KCBR",n:"Cream Cheese Powder",u:"kg"},
+
+// CIHAPIT = yang tanpa warna / putih
+{g:"CIHAPIT",c:"CRE-016",n:"Creamer",u:"bungkus"},
 {g:"CIHAPIT",c:"LMN-043",n:"Lemon Juice",u:"botol"},
 {g:"CIHAPIT",c:"HZLS-025",n:"Hazelnut Syrup",u:"botol"},
+{g:"CIHAPIT",c:"OAT-046",n:"Oatmilk",u:"liter"},
+{g:"CIHAPIT",c:"DMUHT-020",n:"Diamond UHT milk",u:"liter"},
+{g:"CIHAPIT",c:"ARUB-002",n:"Arummi Barista",u:"liter"},
+{g:"CIHAPIT",c:"ARUC-003",n:"Arummi Classic",u:"liter"},
 {g:"CIHAPIT",c:"PAL-047",n:"Palm Suiker",u:"kg"},
-{g:"CIHAPIT",c:"CRE-016",n:"Creamer",u:"bungkus"},
 {g:"CIHAPIT",c:"CINP-015",n:"Cinnamon powder",u:"botol"},
-{g:"CIHAPIT",c:"CUPREG-018",n:"Cup Regular",u:"Toros"},
-{g:"CIHAPIT",c:"CUPUPS-019",n:"Cup upsize",u:"Toros"},
+{g:"CIHAPIT",c:"CUPREG-018",n:"Cup Regular",u:"pcs"},
+{g:"CIHAPIT",c:"CUPUPS-019",n:"Cup upsize",u:"pcs"},
+{g:"CIHAPIT",c:"CUP290",n:"Cup 290",u:"pcs"},
+{g:"CIHAPIT",c:"TUTUP290",n:"Tutup Cup 290",u:"pcs"},
 {g:"CIHAPIT",c:"BOTLT-012",n:"Botol liter",u:"pcs"},
 {g:"CIHAPIT",c:"KAR12-037",n:"Kardus 12",u:"pcs"},
 {g:"CIHAPIT",c:"PZL-052",n:"Plastik es Large",u:"pak"},
@@ -144,6 +150,21 @@ const DATA=[
 {g:"CIHAPIT",c:"PWR-057",n:"Plastik wrap",u:"roll"},
 {g:"CIHAPIT",c:"TRAY2",n:"Tray cup 2",u:"pcs"},
 {g:"CIHAPIT",c:"TRAY4",n:"Tray cup 4",u:"pcs"},
+{g:"CIHAPIT",c:"BAT-007",n:"Baterai AAA",u:"pak"},
+{g:"CIHAPIT",c:"CAB-013",n:"Cable ties",u:"pak"},
+{g:"CIHAPIT",c:"CAF-014",n:"Caffeto",u:"jar"},
+{g:"CIHAPIT",c:"HANS-023",n:"Hand sanitizer",u:"kompan"},
+{g:"CIHAPIT",c:"KARNM-038",n:"Kartu nama",u:"pcs"},
+{g:"CIHAPIT",c:"KYC-126",n:"Keychain candy series",u:"pcs"},
+{g:"CIHAPIT",c:"LAK1-039",n:"Lakban 1 inch",u:"pak"},
+{g:"CIHAPIT",c:"LAKH-040",n:"Lakban Hijau",u:"roll"},
+{g:"CIHAPIT",c:"SABP-062",n:"Sabun cuci piring",u:"kompan"},
+{g:"CIHAPIT",c:"SABT-063",n:"Sabun cuci tangan",u:"kompan"},
+{g:"CIHAPIT",c:"THERMAL",n:"Thermal paper",u:"pak"},
+{g:"CIHAPIT",c:"TISSUE",n:"Tissue",u:"pak"},
+{g:"CIHAPIT",c:"TRASH",n:"Trash Bag",u:"pak"},
+{g:"CIHAPIT",c:"GALON19",n:"Galon 19 liter",u:"pcs"},
+{g:"CIHAPIT",c:"GLICO-ALM",n:"Glico Almond Milk",u:"liter"},
 {g:"CIHAPIT",c:"STREC-073",n:"Stiker barista recommended",u:"lembar"},
 {g:"CIHAPIT",c:"STBSEL-074",n:"Stiker best seller",u:"lembar"},
 {g:"CIHAPIT",c:"STCAPL-075",n:"Stiker cup Apple Pie Latte",u:"lembar"},
@@ -160,12 +181,13 @@ const DATA=[
 {g:"CIHAPIT",c:"STIKER-BROWNEE",n:"Stiker cup Kopsus Brownee",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-CINNAMON",n:"Stiker cup Kopsus Cinnamon",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-SEG",n:"Stiker cup Kopsus Earlgrey (SEG)",u:"lembar"},
-{g:"CIHAPIT",c:"STIKER-KICK",n:"Stiker cup Kopsus LC Kick",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-LC",n:"Stiker cup Kopsus Little Contrast",u:"lembar"},
+{g:"CIHAPIT",c:"STIKER-KICK",n:"Stiker cup Kopsus LC Kick",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-LATTE",n:"Stiker cup Latte",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-MATCHA",n:"Stiker cup Matcha",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-MATCHA-CIN",n:"Stiker cup Matcha Cinnamon",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-NNUTS",n:"Stiker cup NNUTS",u:"lembar"},
+{g:"CIHAPIT",c:"STIKER-GLICO",n:"Stiker cup Glico Almond Free",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-LITER-BGA",n:"Stiker liter Bergamot & Apple",u:"pcs"},
 {g:"CIHAPIT",c:"STIKER-LITER-EGMT",n:"Stiker liter Earlgrey Milk Tea",u:"pcs"},
 {g:"CIHAPIT",c:"STIKER-LITER-HAZEL",n:"Stiker liter Hazel & Lemon",u:"pcs"},
@@ -176,24 +198,15 @@ const DATA=[
 {g:"CIHAPIT",c:"STIKER-LITER-KICK",n:"Stiker liter LC Kick",u:"pcs"},
 {g:"CIHAPIT",c:"STIKER-NEW",n:"Stiker New Menu",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-SOLDOUT",n:"Stiker Sold Out",u:"lembar"},
-{g:"CIHAPIT",c:"KARNM-038",n:"Kartu nama",u:"pcs"},
-{g:"CIHAPIT",c:"KYC-126",n:"Keychain candy series",u:"pcs"},
-{g:"CIHAPIT",c:"BAT-007",n:"Baterai AAA",u:"pak"},
-{g:"CIHAPIT",c:"CAB-013",n:"Cable ties",u:"pak"},
-{g:"CIHAPIT",c:"CAF-014",n:"Caffeto",u:"jar"},
-{g:"CIHAPIT",c:"HANS-023",n:"Hand sanitizer",u:"kompan"},
-{g:"CIHAPIT",c:"LAK1-039",n:"Lakban 1 inch",u:"pak"},
-{g:"CIHAPIT",c:"LAKH-040",n:"Lakban Hijau",u:"roll"},
-{g:"CIHAPIT",c:"SABP-062",n:"Sabun cuci piring",u:"kompan"},
-{g:"CIHAPIT",c:"SABT-063",n:"Sabun cuci tangan",u:"kompan"},
-{g:"CIHAPIT",c:"THERMAL",n:"Thermal paper",u:"pak"},
-{g:"CIHAPIT",c:"TISSUE",n:"Tissue",u:"pcs"},
-{g:"CIHAPIT",c:"TRASH",n:"Trash Bag",u:"pak"},
+
+// VENDOR = Fresh Milk & Apple Juice
+{g:"VENDOR",c:"FRESHMILK",n:"Fresh milk",u:"kotak"},
+{g:"VENDOR",c:"APL-001",n:"Apple juice",u:"botol"},
 ];
 let tab='ALL'; let mode='ALL';
 let qty={}; let filled={};
-try{qty=JSON.parse(localStorage.getItem('lc_ro_qty')||'{}'); filled=JSON.parse(localStorage.getItem('lc_ro_filled')||'{}')}catch(e){}
-function save(){localStorage.setItem('lc_ro_qty',JSON.stringify(qty));localStorage.setItem('lc_ro_filled',JSON.stringify(filled));localStorage.setItem('lc_ro_form',JSON.stringify({tglReq:val('tglReq'),namaReq:val('namaReq'),waTujuan:val('waTujuan')}))}
+try{qty=JSON.parse(localStorage.getItem('lc_ro3_qty')||'{}'); filled=JSON.parse(localStorage.getItem('lc_ro3_filled')||'{}')}catch(e){}
+function save(){localStorage.setItem('lc_ro3_qty',JSON.stringify(qty));localStorage.setItem('lc_ro3_filled',JSON.stringify(filled));localStorage.setItem('lc_ro3_form',JSON.stringify({tglReq:val('tglReq'),namaReq:val('namaReq'),waTujuan:val('waTujuan')}))}
 function val(id){return document.getElementById(id).value}
 function setVal(id,v){if(v)document.getElementById(id).value=v}
 function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
@@ -201,24 +214,27 @@ function setMode(m){mode=m;document.getElementById('btnAll').classList.toggle('a
 function change(c,d){let cur=qty[c]||0;let nv=Math.max(0,cur+d);qty[c]=nv;filled[c]=1;save();render()}
 function setQty(c,v){if(v===''||v===null){delete qty[c];delete filled[c];save();render();return}let nv=Math.max(0,parseFloat(v)||0);qty[c]=nv;filled[c]=1;save();render()}
 function getFiltered(){let q=document.getElementById('search').value.toLowerCase();return DATA.filter(d=>(tab==='ALL'||d.g===tab)&&(d.n.toLowerCase().includes(q)||d.c.toLowerCase().includes(q))&&(mode==='ALL'||filled[d.c]))}
+function labelFor(g){if(g==='CISADEA')return '🟢 CISADEA';if(g==='CIHAPIT')return '🟤 CIHAPIT';return '🟡 VENDOR'}
+function clsFor(g){if(g==='CISADEA')return 'cis';if(g==='CIHAPIT')return 'cih';return 'ven'}
 function render(){
 let list=document.getElementById('list');let f=getFiltered();let html='';let last='';
 f.forEach(d=>{
-if(d.g!==last){last=d.g;let count=f.filter(x=>x.g===d.g).length;html+=`<div class="groupHead ${d.g==='CISADEA'?'cis':'cih'}"><span>${d.g==='CISADEA'?'🟢 CISADEA':'🟤 CIHAPIT'}</span><span>${count} item</span></div>`}
+if(d.g!==last){last=d.g;let count=f.filter(x=>x.g===d.g).length;html+=`<div class="groupHead ${clsFor(d.g)}"><span>${labelFor(d.g)}</span><span>${count} item</span></div>`}
 let isFilled=filled[d.c];let q=qty[d.c]||0;
 html+=`<div class="item ${isFilled?'active':''}"><div class="info"><div class="name">${d.n}</div><div class="code">${d.c} • ${d.u}</div></div><div><div class="qty"><button onclick="change('${d.c}',-1)">−</button><input type="number" min="0" step="0.01" value="${isFilled?q:''}" placeholder="0" onchange="setQty('${d.c}',this.value)"><button class="plus" onclick="change('${d.c}',1)">+</button></div><div class="unit">${d.u} • Order</div></div></div>`});
 if(!f.length)html='<div class="empty">Belum ada barang yang diisi / tidak ada yang cocok.</div>';
 list.innerHTML=html;
-let cis=DATA.filter(d=>d.g==='CISADEA'&&filled[d.c]),cih=DATA.filter(d=>d.g==='CIHAPIT'&&filled[d.c]);
-document.getElementById('cAll').textContent=(cis.length+cih.length)+' item diorder';
+let cis=DATA.filter(d=>d.g==='CISADEA'&&filled[d.c]),cih=DATA.filter(d=>d.g==='CIHAPIT'&&filled[d.c]),ven=DATA.filter(d=>d.g==='VENDOR'&&filled[d.c]);
+document.getElementById('cAll').textContent=(cis.length+cih.length+ven.length)+' item diorder';
 document.getElementById('cCis').textContent=cis.length+' item';
 document.getElementById('cCih').textContent=cih.length+' item';
+document.getElementById('cVen').textContent=ven.length+' item';
 document.getElementById('sumCisCount').textContent=cis.length+' item';
-document.getElementById('sumCisQty').textContent='Total order: '+cis.reduce((a,d)=>a+(qty[d.c]||0),0);
 document.getElementById('sumCisList').innerHTML=cis.length?cis.map(d=>`<li>• ${d.n} : ${qty[d.c]} ${d.u}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
 document.getElementById('sumCihCount').textContent=cih.length+' item';
-document.getElementById('sumCihQty').textContent='Total order: '+cih.reduce((a,d)=>a+(qty[d.c]||0),0);
 document.getElementById('sumCihList').innerHTML=cih.length?cih.map(d=>`<li>• ${d.n} : ${qty[d.c]} ${d.u}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
+document.getElementById('sumVenCount').textContent=ven.length+' item';
+document.getElementById('sumVenList').innerHTML=ven.length?ven.map(d=>`<li>• ${d.n} : ${qty[d.c]} ${d.u}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
 }
 function fmtDate(v){if(!v)return '-';let d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
 function buildMsg(){
@@ -226,7 +242,7 @@ let tgl=fmtDate(val('tglReq'));let nama=val('namaReq')||'-';
 let items=DATA.filter(d=>filled[d.c]);
 if(!items.length)return null;
 let lines=[`*REQUEST ORDER LITTLE CONTRAST KOPO*`,`Tanggal : ${tgl}`,`Request oleh : ${nama}`,``];
-['CISADEA','CIHAPIT'].forEach(g=>{
+['CISADEA','CIHAPIT','VENDOR'].forEach(g=>{
 let gi=items.filter(d=>d.g===g);if(!gi.length)return;
 lines.push(`*${g}*`);
 gi.forEach(d=>lines.push(`- ${d.n} : ${qty[d.c]} ${d.u}`));
@@ -250,9 +266,9 @@ function resetAll(){if(!confirm('Reset semua order jadi kosong?'))return;qty={};
 ['tglReq','namaReq','waTujuan'].forEach(id=>{document.getElementById(id).addEventListener('input',save)});
 window.onload=()=>{
 let today=new Date().toISOString().slice(0,10);if(!val('tglReq'))setVal('tglReq',today);
-try{let f=JSON.parse(localStorage.getItem('lc_ro_form')||'{}');Object.keys(f).forEach(k=>setVal(k,f[k]));if(!val('tglReq'))setVal('tglReq',today)}catch(e){}
+try{let f=JSON.parse(localStorage.getItem('lc_ro3_form')||'{}');Object.keys(f).forEach(k=>setVal(k,f[k]));if(!val('tglReq'))setVal('tglReq',today)}catch(e){}
 render();
 };
 </script>
 </body>
-  </html>
+</html>
