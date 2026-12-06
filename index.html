@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#F7F3EC;font-family:'Lexend',sans-serif;color:#123F31;padding-bottom:170px}
+body{background:#F7F3EC;font-family:'Lexend',sans-serif;color:#123F31;padding-bottom:200px}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 header{background:#123F31;color:#F7F3EC;border-radius:18px;padding:20px 18px 16px}
 .top{font-size:11px;letter-spacing:.18em;opacity:.8}
@@ -74,8 +74,8 @@ input:focus{border-color:#123F31}
 <label>Nama Yang Request</label>
 <input id="namaReq" placeholder="Contoh: Fahmi">
 <label>Nomor WA Tujuan *</label>
-<input id="waTujuan" placeholder="62812xxxxxxx">
-<div class="hint">1 nomor aja untuk semua kategori. Tersimpan otomatis.</div>
+<input id="waTujuan" placeholder="62812xxxxxxx" inputmode="tel">
+<div class="hint">Bisa isi 0812xxxx atau 62812xxxx, otomatis dibenerin. Tersimpan otomatis.</div>
 <div class="toggle">
 <button id="btnAll" class="active" onclick="setMode('ALL')">Tampilkan Semua</button>
 <button id="btnFilled" onclick="setMode('FILLED')">Hanya Yang Diisi</button>
@@ -106,12 +106,12 @@ input:focus{border-color:#123F31}
 <div class="sticky"><div class="sticky-inner">
 <button class="btn btn-all" onclick="sendWA()">📲 Kirim Request Order ke WhatsApp</button>
 <button class="btn btn-ghost" onclick="copyWA()">Copy Pesan</button>
+<button class="btn btn-ghost" onclick="copyAndOpenWA()">Salin & Buka WA Manual</button>
 <button class="btn btn-ghost" onclick="resetAll()" style="color:#B42318;border-color:#E5B4B4">Reset</button>
 </div></div>
 
 <script>
 const DATA=[
-// CISADEA = yang hijau di foto
 {g:"CISADEA",c:"BEA-113-KCBR",n:"Beans",u:"kg"},
 {g:"CISADEA",c:"BRO-117-KCBR",n:"Brownee syrup",u:"liter"},
 {g:"CISADEA",c:"BTS-114-KCBR",n:"Butterscotch syrup",u:"kg"},
@@ -124,8 +124,6 @@ const DATA=[
 {g:"CISADEA",c:"PBS-131-KCBR",n:"Peanut Butter syrup",u:"kg"},
 {g:"CISADEA",c:"CTC-132-KCBR",n:"Citrus Cola Syrup",u:"liter"},
 {g:"CISADEA",c:"CCP-133-KCBR",n:"Cream Cheese Powder",u:"kg"},
-
-// CIHAPIT = yang tanpa warna / putih
 {g:"CIHAPIT",c:"CRE-016",n:"Creamer",u:"bungkus"},
 {g:"CIHAPIT",c:"LMN-043",n:"Lemon Juice",u:"botol"},
 {g:"CIHAPIT",c:"HZLS-025",n:"Hazelnut Syrup",u:"botol"},
@@ -198,8 +196,6 @@ const DATA=[
 {g:"CIHAPIT",c:"STIKER-LITER-KICK",n:"Stiker liter LC Kick",u:"pcs"},
 {g:"CIHAPIT",c:"STIKER-NEW",n:"Stiker New Menu",u:"lembar"},
 {g:"CIHAPIT",c:"STIKER-SOLDOUT",n:"Stiker Sold Out",u:"lembar"},
-
-// VENDOR = Fresh Milk & Apple Juice
 {g:"VENDOR",c:"FRESHMILK",n:"Fresh milk",u:"kotak"},
 {g:"VENDOR",c:"APL-001",n:"Apple juice",u:"botol"},
 ];
@@ -250,17 +246,56 @@ lines.push(``);
 });
 return lines.join('\n').trim();
 }
+function cleanWA(raw){
+let n=(raw||'').replace(/\D/g,'');
+if(n.startsWith('0')) n='62'+n.slice(1);
+if(n.startsWith('62')) return n;
+return n;
+}
+function buildWAUrl(){
+let msg=buildMsg();
+let wa=cleanWA(val('waTujuan'));
+return 'https://api.whatsapp.com/send?phone='+wa+'&text='+encodeURIComponent(msg);
+}
+// FIX IPHONE: jangan pakai window.open, pakai <a> + location.href
 function sendWA(){
 save();
 let msg=buildMsg();
 if(!msg){alert('Belum ada barang yang diorder!');return}
-let wa=val('waTujuan');
+let wa=cleanWA(val('waTujuan'));
 if(!wa){alert('Isi Nomor WA Tujuan dulu!');return}
-window.open(`https://wa.me/${wa.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+let url=buildWAUrl();
+let a=document.createElement('a');
+a.href=url; a.target='_blank'; a.rel='noopener';
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(function(){
+if(!document.hidden){ /* kalau WA gak kebuka, user bisa pakai tombol manual */ }
+},800);
 }
 function copyWA(){
 let msg=buildMsg();if(!msg){alert('Belum ada barang!');return}
-navigator.clipboard.writeText(msg).then(()=>alert('Pesan berhasil di-copy!'));
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(msg).then(()=>alert('Pesan berhasil di-copy!')).catch(()=>fallbackCopy(msg));
+}else fallbackCopy(msg);
+}
+function fallbackCopy(text){
+let ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+try{document.execCommand('copy');alert('Pesan berhasil di-copy!');}catch(e){alert('Gagal copy otomatis, copy manual ya');}
+ta.remove();
+}
+function copyAndOpenWA(){
+let msg=buildMsg();if(!msg){alert('Belum ada barang yang diorder!');return}
+let wa=cleanWA(val('waTujuan'));
+if(!wa){alert('Isi Nomor WA Tujuan dulu!');return}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(msg).then(()=>{
+alert('Pesan sudah di-copy! Sekarang WA akan dibuka, tinggal Paste / Tempel di chat.');
+window.location.href=buildWAUrl();
+});
+}else{
+fallbackCopy(msg);
+window.location.href=buildWAUrl();
+}
 }
 function resetAll(){if(!confirm('Reset semua order jadi kosong?'))return;qty={};filled={};save();render()}
 ['tglReq','namaReq','waTujuan'].forEach(id=>{document.getElementById(id).addEventListener('input',save)});
