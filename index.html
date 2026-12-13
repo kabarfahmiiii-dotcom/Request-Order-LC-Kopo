@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#F7F3EC;font-family:'Lexend',sans-serif;color:#123F31;padding-bottom:200px}
+body{background:#F7F3EC;font-family:'Lexend',sans-serif;color:#123F31;padding-bottom:220px}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 header{background:#123F31;color:#F7F3EC;border-radius:18px;padding:20px 18px 16px}
 .top{font-size:11px;letter-spacing:.18em;opacity:.8}
@@ -16,9 +16,12 @@ h1{font-family:'Playfair Display',serif;font-size:34px;line-height:1;margin:6px 
 .card{background:#fff;border:1.5px solid #E8DDC9;border-radius:16px;padding:16px;margin-top:14px}
 label{font-size:12px;font-weight:600;display:block;margin:12px 0 6px}
 label:first-child{margin-top:0}
-input{width:100%;padding:12px;border:1.5px solid #E8DDC9;border-radius:11px;font-family:inherit;font-size:14px;background:#FFFEFA;color:#123F31;outline:none}
+input{width:100%;padding:12px;border:1.5px solid #E8DDC9;border-radius:11px;font-family:inherit;font-size:16px;background:#FFFEFA;color:#123F31;outline:none}
 input:focus{border-color:#123F31}
+input.err{border-color:#B42318}
 .hint{font-size:11px;opacity:.7;margin-top:6px}
+.err-msg{font-size:11px;color:#B42318;margin-top:4px;display:none}
+.err-msg.show{display:block}
 .tabs{display:flex;gap:8px;margin-top:14px}
 .tab{flex:1;padding:12px;border-radius:12px;border:1.5px solid #123F31;background:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
 .tab.active{background:#123F31;color:#fff}
@@ -36,9 +39,10 @@ input:focus{border-color:#123F31}
 .name{font-weight:700;font-size:14px;line-height:1.2}
 .code{font-size:11px;opacity:.6;margin-top:2px}
 .qty{display:flex;align-items:center;gap:6px}
-.qty button{width:36px;height:36px;border-radius:10px;border:1.5px solid #123F31;background:#fff;font-size:20px;cursor:pointer;color:#123F31}
+.qty button{width:36px;height:36px;border-radius:10px;border:1.5px solid #123F31;background:#fff;font-size:20px;cursor:pointer;color:#123F31;flex-shrink:0}
 .qty button.plus{background:#123F31;color:#fff}
-.qty input{width:64px;text-align:center;padding:8px 4px;font-weight:700}
+.qty button:disabled{opacity:.4;cursor:not-allowed}
+.qty input{width:64px;text-align:center;padding:8px 4px;font-weight:700;font-size:16px}
 .unit{font-size:11px;text-align:center;opacity:.7;margin-top:2px}
 .summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .sum{border-radius:14px;padding:14px}
@@ -52,10 +56,11 @@ input:focus{border-color:#123F31}
 .toggle{display:flex;gap:8px;margin-top:12px}
 .toggle button{flex:1;padding:10px;border-radius:10px;border:1.5px solid #123F31;background:#fff;font-family:inherit;font-weight:600;cursor:pointer;font-size:12px}
 .toggle button.active{background:#123F31;color:#fff}
-.sticky{position:fixed;left:0;right:0;bottom:0;background:#F7F3EC;border-top:1.5px solid #E8DDC9;padding:10px 12px;z-index:10}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#F7F3EC;border-top:1.5px solid #E8DDC9;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:10}
 .sticky-inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{padding:14px 8px;border-radius:12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #123F31}
 .btn-all{background:#123F31;color:#fff;grid-column:span 2;font-size:15px;padding:16px}
+.btn-all:disabled{opacity:.6}
 .btn-ghost{background:#fff}
 @media(max-width:600px){.summary{grid-template-columns:1fr}.tabs{flex-wrap:wrap}.tab{flex:1 1 30%}}
 </style>
@@ -72,24 +77,25 @@ input:focus{border-color:#123F31}
 <label>Tanggal Request</label>
 <input id="tglReq" type="date">
 <label>Nama Yang Request</label>
-<input id="namaReq" placeholder="Contoh: Fahmi">
+<input id="namaReq" placeholder="Contoh: Fahmi" autocomplete="name">
 <label>Nomor WA Tujuan *</label>
-<input id="waTujuan" placeholder="62812xxxxxxx" inputmode="tel">
+<input id="waTujuan" placeholder="0812xxxxxxx" inputmode="tel" autocomplete="tel">
+<div class="err-msg" id="waErr">Nomor WA tidak valid. Isi 9-15 digit, contoh 0812xxxxxxx.</div>
 <div class="hint">Bisa isi 0812xxxx atau 62812xxxx, otomatis dibenerin. Tersimpan otomatis.</div>
 <div class="toggle">
-<button id="btnAll" class="active" onclick="setMode('ALL')">Tampilkan Semua</button>
-<button id="btnFilled" onclick="setMode('FILLED')">Hanya Yang Diisi</button>
+<button id="btnAll" class="active">Tampilkan Semua</button>
+<button id="btnFilled">Hanya Yang Diisi</button>
 </div>
 </div>
 
 <div class="tabs">
-<button class="tab active" data-tab="ALL" onclick="setTab('ALL')">SEMUA<small id="cAll">0 item</small></button>
-<button class="tab" data-tab="CISADEA" onclick="setTab('CISADEA')">CISADEA<small id="cCis">0 item</small></button>
-<button class="tab" data-tab="CIHAPIT" onclick="setTab('CIHAPIT')">CIHAPIT<small id="cCih">0 item</small></button>
-<button class="tab" data-tab="VENDOR" onclick="setTab('VENDOR')">VENDOR<small id="cVen">0 item</small></button>
+<button class="tab active" data-tab="ALL">SEMUA<small id="cAll">0 item</small></button>
+<button class="tab" data-tab="CISADEA">CISADEA<small id="cCis">0 item</small></button>
+<button class="tab" data-tab="CIHAPIT">CIHAPIT<small id="cCih">0 item</small></button>
+<button class="tab" data-tab="VENDOR">VENDOR<small id="cVen">0 item</small></button>
 </div>
 
-<div class="search"><span>🔍</span><input id="search" placeholder="Cari barang... contoh: cup, stiker, syrup" oninput="render()"></div>
+<div class="search"><span>🔍</span><input id="search" placeholder="Cari barang... contoh: cup, stiker, syrup" autocomplete="off"></div>
 <div id="list"></div>
 
 <div class="card">
@@ -104,10 +110,10 @@ input:focus{border-color:#123F31}
 </div>
 
 <div class="sticky"><div class="sticky-inner">
-<button class="btn btn-all" onclick="sendWA()">📲 Kirim Request Order ke WhatsApp</button>
-<button class="btn btn-ghost" onclick="copyWA()">Copy Pesan</button>
-<button class="btn btn-ghost" onclick="copyAndOpenWA()">Salin & Buka WA Manual</button>
-<button class="btn btn-ghost" onclick="resetAll()" style="color:#B42318;border-color:#E5B4B4">Reset</button>
+<button class="btn btn-all" id="btnSend">📲 Kirim Request Order ke WhatsApp</button>
+<button class="btn btn-ghost" id="btnCopy">Copy Pesan</button>
+<button class="btn btn-ghost" id="btnCopyOpen">Salin &amp; Buka WA Manual</button>
+<button class="btn btn-ghost" id="btnReset" style="color:#B42318;border-color:#E5B4B4">Reset</button>
 </div></div>
 
 <script>
@@ -199,111 +205,198 @@ const DATA=[
 {g:"VENDOR",c:"FRESHMILK",n:"Fresh milk",u:"kotak"},
 {g:"VENDOR",c:"APL-001",n:"Apple juice",u:"botol"},
 ];
-let tab='ALL'; let mode='ALL';
-let qty={}; let filled={};
-try{qty=JSON.parse(localStorage.getItem('lc_ro3_qty')||'{}'); filled=JSON.parse(localStorage.getItem('lc_ro3_filled')||'{}')}catch(e){}
-function save(){localStorage.setItem('lc_ro3_qty',JSON.stringify(qty));localStorage.setItem('lc_ro3_filled',JSON.stringify(filled));localStorage.setItem('lc_ro3_form',JSON.stringify({tglReq:val('tglReq'),namaReq:val('namaReq'),waTujuan:val('waTujuan')}))}
-function val(id){return document.getElementById(id).value}
-function setVal(id,v){if(v)document.getElementById(id).value=v}
-function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
-function setMode(m){mode=m;document.getElementById('btnAll').classList.toggle('active',m==='ALL');document.getElementById('btnFilled').classList.toggle('active',m==='FILLED');render()}
-function change(c,d){let cur=qty[c]||0;let nv=Math.max(0,cur+d);qty[c]=nv;filled[c]=1;save();render()}
-function setQty(c,v){if(v===''||v===null){delete qty[c];delete filled[c];save();render();return}let nv=Math.max(0,parseFloat(v)||0);qty[c]=nv;filled[c]=1;save();render()}
-function getFiltered(){let q=document.getElementById('search').value.toLowerCase();return DATA.filter(d=>(tab==='ALL'||d.g===tab)&&(d.n.toLowerCase().includes(q)||d.c.toLowerCase().includes(q))&&(mode==='ALL'||filled[d.c]))}
-function labelFor(g){if(g==='CISADEA')return '🟢 CISADEA';if(g==='CIHAPIT')return '🟤 CIHAPIT';return '🟡 VENDOR'}
-function clsFor(g){if(g==='CISADEA')return 'cis';if(g==='CIHAPIT')return 'cih';return 'ven'}
-function render(){
-let list=document.getElementById('list');let f=getFiltered();let html='';let last='';
-f.forEach(d=>{
-if(d.g!==last){last=d.g;let count=f.filter(x=>x.g===d.g).length;html+=`<div class="groupHead ${clsFor(d.g)}"><span>${labelFor(d.g)}</span><span>${count} item</span></div>`}
-let isFilled=filled[d.c];let q=qty[d.c]||0;
-html+=`<div class="item ${isFilled?'active':''}"><div class="info"><div class="name">${d.n}</div><div class="code">${d.c} • ${d.u}</div></div><div><div class="qty"><button onclick="change('${d.c}',-1)">−</button><input type="number" min="0" step="0.01" value="${isFilled?q:''}" placeholder="0" onchange="setQty('${d.c}',this.value)"><button class="plus" onclick="change('${d.c}',1)">+</button></div><div class="unit">${d.u} • Order</div></div></div>`});
-if(!f.length)html='<div class="empty">Belum ada barang yang diisi / tidak ada yang cocok.</div>';
-list.innerHTML=html;
-let cis=DATA.filter(d=>d.g==='CISADEA'&&filled[d.c]),cih=DATA.filter(d=>d.g==='CIHAPIT'&&filled[d.c]),ven=DATA.filter(d=>d.g==='VENDOR'&&filled[d.c]);
-document.getElementById('cAll').textContent=(cis.length+cih.length+ven.length)+' item diorder';
-document.getElementById('cCis').textContent=cis.length+' item';
-document.getElementById('cCih').textContent=cih.length+' item';
-document.getElementById('cVen').textContent=ven.length+' item';
-document.getElementById('sumCisCount').textContent=cis.length+' item';
-document.getElementById('sumCisList').innerHTML=cis.length?cis.map(d=>`<li>• ${d.n} : ${qty[d.c]} ${d.u}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
-document.getElementById('sumCihCount').textContent=cih.length+' item';
-document.getElementById('sumCihList').innerHTML=cih.length?cih.map(d=>`<li>• ${d.n} : ${qty[d.c]} ${d.u}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
-document.getElementById('sumVenCount').textContent=ven.length+' item';
-document.getElementById('sumVenList').innerHTML=ven.length?ven.map(d=>`<li>• ${d.n} : ${qty[d.c]} ${d.u}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
+const $=id=>document.getElementById(id);
+const DECIMAL_UNITS=new Set(['kg','liter']);
+const BY_CODE=Object.fromEntries(DATA.map(d=>[d.c,d]));
+let tab='ALL',mode='ALL',sending=false;
+let qty={};
+function loadQty(){try{const r=JSON.parse(localStorage.getItem('lc_ro3_qty')||'{}');if(r&&typeof r==='object')qty=r;}catch(e){qty={}}}
+function save(){try{localStorage.setItem('lc_ro3_qty',JSON.stringify(qty));localStorage.setItem('lc_ro3_form',JSON.stringify({tglReq:$('tglReq').value,namaReq:$('namaReq').value,waTujuan:$('waTujuan').value}));}catch(e){}}
+function val(id){return $(id).value.trim()}
+function isDecimal(code){return DECIMAL_UNITS.has(BY_CODE[code]?.u)}
+function normalizeQty(code,raw){
+  if(raw===''||raw==null)return 0;
+  let v=parseFloat(String(raw).replace(',','.'));
+  if(!Number.isFinite(v)||v<0)return 0;
+  if(v>9999)v=9999;
+  return isDecimal(code)?Math.round(v*100)/100:Math.floor(v);
 }
-function fmtDate(v){if(!v)return '-';let d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function setQty(code,raw,commit=true){
+  const v=normalizeQty(code,raw);
+  if(v>0)qty[code]=v;else delete qty[code];
+  save();
+  if(commit)syncInputs();
+  else updateSummary();
+}
+function changeQty(code,d){
+  const cur=qty[code]||0;
+  const step=isDecimal(code)?0.5:1;
+  setQty(code,cur+d);
+}
+// FIX: jangan re-render semua DOM saat ngetik. Update summary + input yang berubah saja.
+function syncInputs(){
+  document.querySelectorAll('[data-qty-input]').forEach(inp=>{
+    const code=inp.dataset.qtyInput;
+    const cur=qty[code];
+    const newVal=cur?String(cur):'';
+    if(document.activeElement!==inp&&inp.value!==newVal)inp.value=newVal;
+    inp.closest('.item')?.classList.toggle('active',!!cur);
+    const minus=inp.closest('.qty')?.querySelector('[data-minus]');
+    if(minus)minus.disabled=!cur;
+  });
+  updateSummary();
+}
+function getFiltered(){
+  const q=$('search').value.toLowerCase().trim();
+  return DATA.filter(d=>(tab==='ALL'||d.g===tab)&&(d.n.toLowerCase().includes(q)||d.c.toLowerCase().includes(q))&&(mode==='ALL'||qty[d.c]>0));
+}
+function labelFor(g){return g==='CISADEA'?'🟢 CISADEA':g==='CIHAPIT'?'🟤 CIHAPIT':'🟡 VENDOR'}
+function clsFor(g){return g==='CISADEA'?'cis':g==='CIHAPIT'?'cih':'ven'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  const f=getFiltered();let html='',last='';
+  f.forEach(d=>{
+    if(d.g!==last){last=d.g;const count=f.filter(x=>x.g===d.g).length;html+=`<div class="groupHead ${clsFor(d.g)}"><span>${labelFor(d.g)}</span><span>${count} item</span></div>`}
+    const q=qty[d.c]||0,step=isDecimal(d.c)?'0.01':'1';
+    html+=`<div class="item ${q>0?'active':''}"><div class="info"><div class="name">${esc(d.n)}</div><div class="code">${esc(d.c)} • ${esc(d.u)}</div></div><div><div class="qty"><button type="button" data-minus="${esc(d.c)}" ${q>0?'':'disabled'}>−</button><input type="number" min="0" max="9999" step="${step}" inputmode="decimal" data-qty-input="${esc(d.c)}" value="${q>0?q:''}" placeholder="0" aria-label="${esc(d.n)}"><button type="button" class="plus" data-plus="${esc(d.c)}">+</button></div><div class="unit">${esc(d.u)} • Order</div></div></div>`;
+  });
+  $('list').innerHTML=html||'<div class="empty">Belum ada barang yang diisi / tidak ada yang cocok.</div>';
+  updateSummary();
+}
+function orderedItems(){return DATA.filter(d=>qty[d.c]>0)}
+function updateSummary(){
+  const by={CISADEA:[],CIHAPIT:[],VENDOR:[]};
+  orderedItems().forEach(d=>by[d.g].push(d));
+  const total=orderedItems().length;
+  $('cAll').textContent=total+' item diorder';
+  $('cCis').textContent=by.CISADEA.length+' item';
+  $('cCih').textContent=by.CIHAPIT.length+' item';
+  $('cVen').textContent=by.VENDOR.length+' item';
+  const map=[['CISADEA','sumCisCount','sumCisList'],['CIHAPIT','sumCihCount','sumCihList'],['VENDOR','sumVenCount','sumVenList']];
+  map.forEach(([g,cEl,lEl])=>{
+    $(cEl).textContent=by[g].length+' item';
+    $(lEl).innerHTML=by[g].length?by[g].map(d=>`<li>• ${esc(d.n)} : ${qty[d.c]} ${esc(d.u)}</li>`).join(''):'<li style="opacity:.7">Belum ada barang</li>';
+  });
+}
+function fmtDate(v){
+  if(!v)return '-';
+  const [y,m,d]=v.split('-').map(Number);
+  if(!y||!m||!d)return '-';
+  return new Date(y,m-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
 function buildMsg(){
-let tgl=fmtDate(val('tglReq'));let nama=val('namaReq')||'-';
-let items=DATA.filter(d=>filled[d.c]);
-if(!items.length)return null;
-let lines=[`*REQUEST ORDER LITTLE CONTRAST KOPO*`,`Tanggal : ${tgl}`,`Request oleh : ${nama}`,``];
-['CISADEA','CIHAPIT','VENDOR'].forEach(g=>{
-let gi=items.filter(d=>d.g===g);if(!gi.length)return;
-lines.push(`*${g}*`);
-gi.forEach(d=>lines.push(`- ${d.n} : ${qty[d.c]} ${d.u}`));
-lines.push(``);
-});
-return lines.join('\n').trim();
+  const items=orderedItems();
+  if(!items.length)return null;
+  const lines=[`*REQUEST ORDER LITTLE CONTRAST KOPO*`,`Tanggal : ${fmtDate(val('tglReq'))}`,`Request oleh : ${val('namaReq')||'-'}`,``];
+  ['CISADEA','CIHAPIT','VENDOR'].forEach(g=>{
+    const gi=items.filter(d=>d.g===g);if(!gi.length)return;
+    lines.push(`*${g}*`);
+    gi.forEach(d=>lines.push(`- ${d.n} : ${qty[d.c]} ${d.u}`));
+    lines.push(``);
+  });
+  return lines.join('\n').trim();
 }
 function cleanWA(raw){
-let n=(raw||'').replace(/\D/g,'');
-if(n.startsWith('0')) n='62'+n.slice(1);
-if(n.startsWith('62')) return n;
-return n;
+  let n=(raw||'').replace(/\D/g,'');
+  if(!n)return '';
+  if(n.startsWith('0'))n='62'+n.slice(1);
+  if(n.startsWith('620'))n='62'+n.slice(3);
+  if(!/^62[1-9]\d{7,13}$/.test(n))return '';
+  return n;
 }
-function buildWAUrl(){
-let msg=buildMsg();
-let wa=cleanWA(val('waTujuan'));
-return 'https://api.whatsapp.com/send?phone='+wa+'&text='+encodeURIComponent(msg);
+function validateWA(show=true){
+  const ok=!!cleanWA(val('waTujuan'));
+  $('waTujuan').classList.toggle('err',!ok);
+  $('waErr').classList.toggle('show',show&&!ok);
+  return ok;
 }
-// FIX IPHONE: jangan pakai window.open, pakai <a> + location.href
+function openWA(url){
+  const a=document.createElement('a');
+  a.href=url;a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+}
 function sendWA(){
-save();
-let msg=buildMsg();
-if(!msg){alert('Belum ada barang yang diorder!');return}
-let wa=cleanWA(val('waTujuan'));
-if(!wa){alert('Isi Nomor WA Tujuan dulu!');return}
-let url=buildWAUrl();
-let a=document.createElement('a');
-a.href=url; a.target='_blank'; a.rel='noopener';
-document.body.appendChild(a); a.click(); a.remove();
-setTimeout(function(){
-if(!document.hidden){ /* kalau WA gak kebuka, user bisa pakai tombol manual */ }
-},800);
+  if(sending)return;
+  save();
+  const msg=buildMsg();
+  if(!msg){alert('Belum ada barang yang diorder!');return}
+  if(!validateWA()){alert('Nomor WA Tujuan tidak valid. Cek lagi ya.');$('waTujuan').focus();return}
+  sending=true;$('btnSend').disabled=true;$('btnSend').textContent='Mengirim...';
+  try{openWA('https://wa.me/'+cleanWA(val('waTujuan'))+'?text='+encodeURIComponent(msg));}
+  finally{setTimeout(()=>{sending=false;$('btnSend').disabled=false;$('btnSend').textContent='📲 Kirim Request Order ke WhatsApp';},1500);}
 }
-function copyWA(){
-let msg=buildMsg();if(!msg){alert('Belum ada barang!');return}
-if(navigator.clipboard&&navigator.clipboard.writeText){
-navigator.clipboard.writeText(msg).then(()=>alert('Pesan berhasil di-copy!')).catch(()=>fallbackCopy(msg));
-}else fallbackCopy(msg);
+async function copyText(text){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true;}}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();return ok;
 }
-function fallbackCopy(text){
-let ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
-try{document.execCommand('copy');alert('Pesan berhasil di-copy!');}catch(e){alert('Gagal copy otomatis, copy manual ya');}
-ta.remove();
+async function copyWA(){
+  const msg=buildMsg();if(!msg){alert('Belum ada barang!');return}
+  alert((await copyText(msg))?'Pesan berhasil di-copy!':'Gagal copy otomatis, copy manual ya');
 }
-function copyAndOpenWA(){
-let msg=buildMsg();if(!msg){alert('Belum ada barang yang diorder!');return}
-let wa=cleanWA(val('waTujuan'));
-if(!wa){alert('Isi Nomor WA Tujuan dulu!');return}
-if(navigator.clipboard&&navigator.clipboard.writeText){
-navigator.clipboard.writeText(msg).then(()=>{
-alert('Pesan sudah di-copy! Sekarang WA akan dibuka, tinggal Paste / Tempel di chat.');
-window.location.href=buildWAUrl();
+async function copyAndOpenWA(){
+  const msg=buildMsg();if(!msg){alert('Belum ada barang yang diorder!');return}
+  if(!validateWA()){alert('Isi Nomor WA Tujuan dulu!');return}
+  const ok=await copyText(msg);
+  alert(ok?'Pesan sudah di-copy! Sekarang WA akan dibuka, tinggal Paste / Tempel di chat.':'Copy gagal, WA tetap dibuka. Pesan bisa kamu copy dari halaman ini.');
+  openWA('https://wa.me/'+cleanWA(val('waTujuan'))+'?text='+encodeURIComponent(msg));
+}
+function resetAll(){
+  if(!confirm('Reset semua order jadi kosong?'))return;
+  qty={};save();
+  $('search').value='';tab='ALL';mode='ALL';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='ALL'));
+  $('btnAll').classList.add('active');$('btnFilled').classList.remove('active');
+  $('namaReq').value='';
+  $('waTujuan').value='';$('waTujuan').classList.remove('err');$('waErr').classList.remove('show');
+  const t=localToday();$('tglReq').value=t;save();render();$('search').focus();
+}
+function localToday(){
+  const d=new Date();
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+// Events - pakai delegation biar render tidak matiin listener
+$('list').addEventListener('click',e=>{
+  const plus=e.target.closest('[data-plus]');const minus=e.target.closest('[data-minus]');
+  if(plus)changeQty(plus.dataset.plus,1);
+  if(minus)changeQty(minus.dataset.minus,-1);
 });
-}else{
-fallbackCopy(msg);
-window.location.href=buildWAUrl();
-}
-}
-function resetAll(){if(!confirm('Reset semua order jadi kosong?'))return;qty={};filled={};save();render()}
-['tglReq','namaReq','waTujuan'].forEach(id=>{document.getElementById(id).addEventListener('input',save)});
-window.onload=()=>{
-let today=new Date().toISOString().slice(0,10);if(!val('tglReq'))setVal('tglReq',today);
-try{let f=JSON.parse(localStorage.getItem('lc_ro3_form')||'{}');Object.keys(f).forEach(k=>setVal(k,f[k]));if(!val('tglReq'))setVal('tglReq',today)}catch(e){}
-render();
-};
+$('list').addEventListener('input',e=>{
+  const inp=e.target.closest('[data-qty-input]');if(!inp)return;
+  // Jangan render saat ngetik, cuma simpan. Commit pas blur / Enter.
+  setQty(inp.dataset.qtyInput,inp.value,false);
+  inp.closest('.item')?.classList.toggle('active',!!qty[inp.dataset.qtyInput]);
+});
+$('list').addEventListener('change',e=>{
+  const inp=e.target.closest('[data-qty-input]');if(!inp)return;
+  setQty(inp.dataset.qtyInput,inp.value,true);
+  inp.value=qty[inp.dataset.qtyInput]?String(qty[inp.dataset.qtyInput]):'';
+});
+$('list').addEventListener('blur',e=>{
+  const inp=e.target.closest('[data-qty-input]');if(!inp)return;
+  inp.value=qty[inp.dataset.qtyInput]?String(qty[inp.dataset.qtyInput]):'';
+},{capture:true});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render();}));
+$('btnAll').addEventListener('click',()=>{mode='ALL';$('btnAll').classList.add('active');$('btnFilled').classList.remove('active');render();});
+$('btnFilled').addEventListener('click',()=>{mode='FILLED';$('btnFilled').classList.add('active');$('btnAll').classList.remove('active');render();});
+$('search').addEventListener('input',()=>render());
+$('btnSend').addEventListener('click',sendWA);
+$('btnCopy').addEventListener('click',copyWA);
+$('btnCopyOpen').addEventListener('click',copyAndOpenWA);
+$('btnReset').addEventListener('click',resetAll);
+['tglReq','namaReq','waTujuan'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='waTujuan')validateWA(false);save();}));
+$('waTujuan').addEventListener('blur',()=>validateWA(true));
+window.addEventListener('DOMContentLoaded',()=>{
+  loadQty();
+  let f={};try{f=JSON.parse(localStorage.getItem('lc_ro3_form')||'{}')||{}}catch(e){}
+  if(f.namaReq)$('namaReq').value=f.namaReq;
+  if(f.waTujuan)$('waTujuan').value=f.waTujuan;
+  $('tglReq').value=f.tglReq||localToday();
+  render();
+});
 </script>
 </body>
 </html>
